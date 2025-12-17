@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nua-backend
+  labels:
+    app: nua-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nua-backend
+  template:
+    metadata:
+      labels:
+        app: nua-backend
+    spec:
+      containers:
+      - name: nua-backend
+        image: nuaregistry.azurecr.io/nua-backend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3001
+          name: http
+          protocol: TCP
+        env:
+        - name: PORT
+          value: "3001"
+        - name: NODE_ENV
+          value: "production"
+        - name: MONGODB_URI
+          valueFrom:
+            secretKeyRef:
+              name: nua-backend-secrets
+              key: MONGODB_URI
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: nua-backend-secrets
+              key: JWT_SECRET
+        - name: R2_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: nua-backend-secrets
+              key: R2_ACCESS_KEY_ID
+        - name: R2_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: nua-backend-secrets
+              key: R2_SECRET_ACCESS_KEY
+        - name: R2_BUCKET_NAME
+          valueFrom:
+            secretKeyRef:
+              name: nua-backend-secrets
+              key: R2_BUCKET_NAME
+        - name: R2_ENDPOINT
+          valueFrom:
+            secretKeyRef:
+              name: nua-backend-secrets
+              key: R2_ENDPOINT
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 3001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 3001
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /api/health
+            port: 3001
+          initialDelaySeconds: 0
+          periodSeconds: 10
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 30

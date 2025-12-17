@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nua-production
+  labels:
+    name: nua-production
+    environment: production
